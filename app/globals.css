@@ -11,6 +11,7 @@
 @media (max-width:800px){.hero .bottle-wrap{inset:20% 4% 12% 22%;align-items:center}.hero .bottle{width:auto;max-width:72vw;height:auto;max-height:58vh}}
 .tile-art:after{content:'MAISON AURA';position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);font:italic 10px 'Playfair Display',serif;letter-spacing:.05em;color:#7d5a4d;pointer-events:none;white-space:nowrap}
 .hero .particle-layer{font-size:0;color:transparent;text-indent:-9999px}
+.loading-screen{min-height:100vh;display:grid;place-items:center;background:#0a0908;color:#f4f0e9;font:10px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
 .hero .notes-inline{color:#f4f0e9;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .hero .notes-inline span+span:before{color:#f4f0e9}
 @keyframes bottle-slide-in{from{opacity:0;transform:translate3d(120px,18px,0) scale(.94) rotate(3deg)}to{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)}}
