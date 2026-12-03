@@ -18,6 +18,13 @@ The fragrance API is available at `/api/fragrances` and `/api/fragrances/[slug]`
 
 Stage 2 adds credentials authentication at `/account`, hashed passwords, JWT sessions through Auth.js, and protected wishlist routes at `/api/wishlist`. Set `NEXTAUTH_SECRET` and `NEXTAUTH_URL` in `.env.local`. The account and wishlist features require the Prisma migration and seeded database.
 
+Stage 4 adds Stripe test-mode checkout. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env.local`. Checkout is explicitly demo-only and must use Stripe test cards. For local webhook testing:
+
+```bash
+stripe login
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
+
 ## Run locally
 
 ```bash
