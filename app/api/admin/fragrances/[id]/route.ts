@@ -1,0 +1,8 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/admin';
+
+const idSchema = z.object({ id: z.string().cuid() }); const patchSchema = z.object({ price: z.number().nonnegative().max(100000).optional(), stock: z.number().int().nonnegative().max(100000).optional(), tagline: z.string().trim().min(1).max(200).optional(), description: z.string().trim().min(1).max(1000).optional() }).refine((value) => Object.keys(value).length > 0);
+export async function PATCH(request: Request, context: { params: { id: string } }) { if (!await requireAdmin()) return NextResponse.json({ error: 'Admin access required.' }, { status: 403 }); const id = idSchema.safeParse(context.params); const body = patchSchema.safeParse(await request.json().catch(() => null)); if (!id.success || !body.success) return NextResponse.json({ error: 'Invalid update.' }, { status: 400 }); try { return NextResponse.json(await prisma.fragrance.update({ where: { id: id.data.id }, data: body.data })); } catch { return NextResponse.json({ error: 'Fragrance not found.' }, { status: 404 }); } }
+export async function DELETE(_request: Request, context: { params: { id: string } }) { if (!await requireAdmin()) return NextResponse.json({ error: 'Admin access required.' }, { status: 403 }); const id = idSchema.safeParse(context.params); if (!id.success) return NextResponse.json({ error: 'Invalid id.' }, { status: 400 }); try { await prisma.fragrance.delete({ where: { id: id.data.id } }); return NextResponse.json({ ok: true }); } catch { return NextResponse.json({ error: 'Fragrance not found.' }, { status: 404 }); } }
