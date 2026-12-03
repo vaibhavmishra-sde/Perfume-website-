@@ -1,4 +1,5 @@
 export type Fragrance = {
+  id?: string;
   name: string;
   slug: string;
   index: string;
