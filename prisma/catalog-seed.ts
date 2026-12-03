@@ -1,0 +1,26 @@
+import type { PrismaClient } from '@prisma/client';
+
+export const categoryData = ['Men', 'Women', 'Unisex', 'Gift Sets', 'Attars', 'Travel Minis'].map((name) => ({ name, slug: name.toLowerCase().replaceAll(' ', '-') }));
+export const brandData = ['Maison Aura', 'Atelier Nysa', 'Serein House', 'Nocturne & Co.', 'Mitti Parfum', 'Solenne', 'Blue Hour', 'Vesper Vale'].map((name) => ({ name, slug: name.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-') }));
+export const familyData = ['Floral', 'Woody', 'Amber', 'Citrus', 'Fresh', 'Oud', 'Gourmand', 'Green'].map((name) => ({ name, slug: name.toLowerCase() }));
+
+const themes = [
+  ['Velvet Bloom', 'Floral', 'Rose, iris and soft musk', '8–10 hours', 'Moderate'], ['Monsoon Cedar', 'Woody', 'Rain, cedar and vetiver', '7–9 hours', 'Strong'], ['Saffron Dusk', 'Amber', 'Saffron, amber and tonka', '10–12 hours', 'Strong'], ['Citrus Verve', 'Citrus', 'Bergamot, orange and neroli', '5–7 hours', 'Moderate'], ['Green Veil', 'Green', 'Fig leaf, moss and jasmine', '6–8 hours', 'Soft']
+] as const;
+
+export const marketplaceProducts = Array.from({ length: 40 }, (_, index) => {
+  const [theme, family, notes, longevity, sillage] = themes[index % themes.length]; const brand = brandData[(index % (brandData.length - 1)) + 1]; const category = categoryData[index % categoryData.length]; const slug = `${brand.slug}-${theme.toLowerCase().replaceAll(' ', '-')}-${index + 1}`;
+  const price = 1299 + (index % 8) * 350; const mrp = price + 400 + (index % 4) * 150;
+  return { slug, name: `${brand.name} ${theme} ${index + 1}`, description: `A fictional ${family.toLowerCase()} composition created for the MAISON AURA marketplace study. ${notes}.`, notes: notes.split(', '), longevity, sillage, season: ['All season'], ratingAverage: 4 + (index % 10) / 10, ratingCount: 12 + index * 3, discountPercent: Math.round((1 - price / mrp) * 100), brandSlug: brand.slug, categorySlug: category.slug, familySlug: family.toLowerCase(), sizeMl: index % 3 === 0 ? 100 : 50, concentration: index % 4 === 0 ? 'Parfum' : 'Eau de Parfum', sku: `MA-${String(index + 1).padStart(3, '0')}`, price, mrp, stock: 12 + (index % 18) };
+});
+
+export async function seedCatalog(prisma: PrismaClient) {
+  for (const brand of brandData) await prisma.brand.upsert({ where: { slug: brand.slug }, update: brand, create: brand });
+  for (const category of categoryData) await prisma.category.upsert({ where: { slug: category.slug }, update: category, create: category });
+  for (const family of familyData) await prisma.fragranceFamily.upsert({ where: { slug: family.slug }, update: family, create: family });
+  const featured = [
+    ['rose-eternelle', 'rose-eternelle', 'Floral', 180, 25], ['ocean-mist', 'ocean-mist', 'Fresh', 165, 25], ['golden-amber', 'golden-amber', 'Amber', 195, 25], ['velvet-oud', 'velvet-oud', 'Oud', 240, 25], ['citrus-soleil', 'citrus-soleil', 'Citrus', 150, 25], ['jardin-secret', 'jardin-secret', 'Green', 175, 25]
+  ] as const;
+  for (const [slug, fragranceSlug, familySlug, price, stock] of featured) { const fragrance = await prisma.fragrance.findUniqueOrThrow({ where: { slug: fragranceSlug } }); const brand = await prisma.brand.findUniqueOrThrow({ where: { slug: 'maison-aura' } }); const category = await prisma.category.findUniqueOrThrow({ where: { slug: 'unisex' } }); const family = await prisma.fragranceFamily.findUniqueOrThrow({ where: { slug: familySlug.toLowerCase() } }); await prisma.product.upsert({ where: { slug }, update: { isFeatured: true, fragranceId: fragrance.id }, create: { slug, name: fragrance.name, description: fragrance.description, notes: [...fragrance.topNotes, ...fragrance.heartNotes, ...fragrance.baseNotes], longevity: '8–12 hours', sillage: 'Moderate to strong', season: ['All season'], ratingAverage: 4.8, ratingCount: 0, discountPercent: 0, isFeatured: true, brandId: brand.id, categoryId: category.id, familyId: family.id, fragranceId: fragrance.id, variants: { create: { sizeMl: 50, concentration: 'Eau de Parfum', sku: `AURA-${fragrance.slug}`, price, mrp: price, stock } }, images: { create: { url: fragrance.bottle, alt: `${fragrance.name} bottle`, sortOrder: 0 } } } }); }
+  for (const product of marketplaceProducts) { const brand = await prisma.brand.findUniqueOrThrow({ where: { slug: product.brandSlug } }); const category = await prisma.category.findUniqueOrThrow({ where: { slug: product.categorySlug } }); const family = await prisma.fragranceFamily.findUniqueOrThrow({ where: { slug: product.familySlug } }); await prisma.product.upsert({ where: { slug: product.slug }, update: { name: product.name, description: product.description, discountPercent: product.discountPercent }, create: { slug: product.slug, name: product.name, description: product.description, notes: product.notes, longevity: product.longevity, sillage: product.sillage, season: product.season, ratingAverage: product.ratingAverage, ratingCount: product.ratingCount, discountPercent: product.discountPercent, isFeatured: false, brandId: brand.id, categoryId: category.id, familyId: family.id, variants: { create: { sizeMl: product.sizeMl, concentration: product.concentration, sku: product.sku, price: product.price, mrp: product.mrp, stock: product.stock } }, images: { create: { url: '/bottles/rose-eternelle.png', alt: `${product.name} product image`, sortOrder: 0 } } } }); }
+}
