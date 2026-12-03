@@ -12,10 +12,10 @@
   "dependencies": {
     "@prisma/client": "^6.7.0",
     "@studio-freight/lenis": "^1.0.42",
-    "@types/node": "^20.14.10",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "bcryptjs": "^2.4.3",
+    "dotenv": "^18.0.10",
     "gsap": "^3.12.5",
     "next": "^14.2.15",
     "next-auth": "^4.24.11",
@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^26.6.11",
     "autoprefixer": "^10.4.19",
     "postcss": "^8.4.40",
     "prisma": "^6.7.0",
