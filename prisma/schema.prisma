@@ -24,6 +24,7 @@ model User {
   wishlist     WishlistItem[]
   reviews      Review[]
   addresses    Address[]
+  resetTokens  PasswordResetToken[]
 }
 
 model Fragrance {
@@ -184,6 +185,16 @@ model Address {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
   @@index([userId])
 }
 
