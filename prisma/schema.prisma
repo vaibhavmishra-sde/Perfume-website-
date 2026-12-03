@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String?
+  email        String         @unique
+  passwordHash String?
+  role         Role           @default(USER)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  orders       Order[]
+  wishlist     WishlistItem[]
+}
+
+model Fragrance {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  tagline     String
+  description String
+  topNotes    String[]
+  heartNotes  String[]
+  baseNotes   String[]
+  palette     String[]
+  price       Decimal     @db.Decimal(10, 2)
+  stock       Int         @default(0)
+  bottle      String
+  background  String
+  particles   String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+  wishlist    WishlistItem[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  userId          String
+  status          String      @default("PENDING")
+  total           Decimal     @db.Decimal(10, 2)
+  stripeSessionId String?     @unique
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id          String    @id @default(cuid())
+  orderId     String
+  fragranceId String
+  quantity    Int
+  unitPrice   Decimal   @db.Decimal(10, 2)
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fragrance   Fragrance @relation(fields: [fragranceId], references: [id])
+}
+
+model WishlistItem {
+  id          String    @id @default(cuid())
+  userId      String
+  fragranceId String
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fragrance   Fragrance @relation(fields: [fragranceId], references: [id])
+
+  @@unique([userId, fragranceId])
+}
