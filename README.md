@@ -18,12 +18,14 @@ The fragrance API is available at `/api/fragrances` and `/api/fragrances/[slug]`
 
 Stage 2 adds credentials authentication at `/account`, hashed passwords, JWT sessions through Auth.js, and protected wishlist routes at `/api/wishlist`. Set `NEXTAUTH_SECRET` and `NEXTAUTH_URL` in `.env.local`. The account and wishlist features require the Prisma migration and seeded database.
 
-Stage 4 adds Stripe test-mode checkout. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env.local`. Checkout is explicitly demo-only and must use Stripe test cards. For local webhook testing:
+Stage 4 adds a persistent authenticated cart, server-side coupon and total validation, atomic stock decrement, Razorpay test checkout, and Cash on Delivery. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in `.env.local`. Checkout is explicitly demo-only; never use live keys.
 
 ```bash
-stripe login
-stripe listen --forward-to localhost:3000/api/stripe/webhook
+npx prisma migrate deploy
+npm run dev
 ```
+
+For webhook testing, configure Razorpay's test-mode webhook URL as `/api/razorpay/webhook` and use the signing secret in `RAZORPAY_WEBHOOK_SECRET`. The checkout drawer loads Razorpay's hosted test checkout and supports COD without any real payment capture.
 
 ## Run locally
 
@@ -33,16 +35,6 @@ npm run dev
 ```
 
 Open `http://localhost:3000`.
-
-## Later checkout setup
-
-Stripe will be added in a later stage. For local webhook testing after that stage is complete, install the Stripe CLI, run `stripe login`, then forward test events with:
-
-```bash
-stripe listen --forward-to localhost:3000/api/stripe/webhook
-```
-
-Use Stripe test keys and test cards only. The checkout will be clearly labeled as demo-only.
 
 ## Deployment
 
