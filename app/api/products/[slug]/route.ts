@@ -1,0 +1,4 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { prisma } from '@/lib/prisma';
+export async function GET(_request: Request, context: { params: { slug: string } }) { const parsed = z.string().regex(/^[a-z0-9-]+$/).safeParse(context.params.slug); if (!parsed.success) return NextResponse.json({ error: 'Invalid product slug.' }, { status: 400 }); const product = await prisma.product.findUnique({ where: { slug: parsed.data }, include: { brand: true, category: true, family: true, variants: { orderBy: { price: 'asc' } }, images: { orderBy: { sortOrder: 'asc' } }, reviews: { where: { approved: true }, orderBy: { createdAt: 'desc' }, include: { user: { select: { name: true } } } } } }); if (!product) return NextResponse.json({ error: 'Product not found.' }, { status: 404 }); return NextResponse.json(product); }
