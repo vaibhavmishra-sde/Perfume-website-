@@ -1,0 +1,5 @@
+import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/admin';
+import { prisma } from '@/lib/prisma';
+
+export async function GET() { if (!await requireAdmin()) return NextResponse.json({ error: 'Admin access required.' }, { status: 403 }); const [orders, products, customers] = await Promise.all([prisma.order.findMany({ select: { total: true, status: true, createdAt: true } }), prisma.product.findMany({ select: { name: true, ratingCount: true, variants: { select: { stock: true } } }, orderBy: { ratingCount: 'desc' }, take: 5 }), prisma.user.count()]); const paid = orders.filter((order) => ['PAID', 'CONFIRMED', 'FULFILLED', 'DELIVERED'].includes(order.status)); return NextResponse.json({ revenue: paid.reduce((sum, order) => sum + Number(order.total), 0), orders: orders.length, customers, ordersByStatus: orders.reduce<Record<string, number>>((acc, order) => ({ ...acc, [order.status]: (acc[order.status] ?? 0) + 1 }), {}), topProducts: products.map((product) => ({ name: product.name, reviews: product.ratingCount, stock: product.variants.reduce((sum, variant) => sum + variant.stock, 0) })) }); }
