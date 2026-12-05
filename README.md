@@ -58,3 +58,14 @@ At the time this README was generated, all 12 background and particle files are 
 - `particles/rose-eternelle.png`, `particles/ocean-mist.png`, `particles/golden-amber.png`, `particles/velvet-oud.png`, `particles/citrus-soleil.png`, `particles/jardin-secret.png`
 
 No API keys are used or exposed in the frontend. Shopping language is intentionally labeled as a demo/concept experience.
+
+## Stage 7 polish
+
+The app includes a dynamic product sitemap at `/sitemap.xml`, robots rules, page metadata/Open Graph defaults, a branded not-found page, keyboard focus-visible states, loading/error boundaries, and reduced-motion support. Set `NEXTAUTH_URL` to the public site URL in production so metadata and sitemap links use the correct domain.
+
+Before deployment, run:
+
+```bash
+npm run build
+npm run start
+```
