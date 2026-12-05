@@ -1,0 +1,1 @@
+export default function NotFound() { return <main className="loading-screen"><div><p className="eyebrow">MAISON AURA</p><h1>Nothing here.</h1><p>The fragrance you were looking for has drifted away.</p><a className="outline-cta" href="/">Return to the collection ↗</a></div></main>; }
