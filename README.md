@@ -13,7 +13,6 @@ npm install
 npx prisma migrate dev --name init
 npm run db:seed
 ```
-
 The fragrance API is available at `/api/fragrances` and `/api/fragrances/[slug]`. If the database/API is unavailable, the showcase falls back to its bundled fragrance data.
 
 Stage 2 adds credentials authentication at `/account`, hashed passwords, JWT sessions through Auth.js, and protected wishlist routes at `/api/wishlist`. Set `NEXTAUTH_SECRET` and `NEXTAUTH_URL` in `.env.local`. The account and wishlist features require the Prisma migration and seeded database.
