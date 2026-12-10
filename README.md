@@ -26,7 +26,6 @@ npm run dev
 For webhook testing, configure Razorpay's test-mode webhook URL as `/api/razorpay/webhook` and use the signing secret in `RAZORPAY_WEBHOOK_SECRET`. The checkout drawer loads Razorpay's hosted test checkout and supports COD without any real payment capture.
 
 ## Run locally
-
 ```bash
 npm install
 npm run dev
